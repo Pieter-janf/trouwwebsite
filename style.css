@@ -239,71 +239,101 @@ dialog .iban-name { margin-bottom: 10px; }
 /* ===== Betaalvenster op gsm: onderaan het scherm ===== */
 @media (max-width: 640px) { dialog { width: 100%; margin-bottom: 0; border-radius: 22px 22px 0 0; } }
 
-/* ===== Envelop bij het openen ===== */
+/* ===== 3D-envelop bij het openen =====
+   0 - 1,3 s: draait het beeld in | 1,7 s: klep open | 2,2 s: kaartje springt eruit | 4,2 s: site verschijnt */
 .envelop { display: none; }
 .met-envelop, .met-envelop body { overflow: hidden; }
 .met-envelop .envelop {
-  display: grid; place-items: center; position: fixed; inset: 0; z-index: 100; cursor: pointer;
-  background:
-    radial-gradient(circle at 15% 20%, rgba(242, 44, 135, .10), transparent 45%),
-    radial-gradient(circle at 85% 80%, rgba(249, 131, 44, .18), transparent 45%),
-    var(--main);
-  animation: env-weg .6s 3s ease-in-out both;
+  --b: min(350px, 84vw); --h: calc(var(--b) * .68);
+  display: grid; place-items: center; position: fixed; inset: 0; z-index: 100; cursor: pointer; overflow: hidden;
+  -webkit-perspective: 1000px; perspective: 1000px;
+  background: radial-gradient(circle at 50% 42%, var(--cream), var(--main) 55%, #f3d6c1);
+  animation: env-weg .5s 4.2s ease-in both;
 }
-.env { position: relative; width: min(330px, 84vw); aspect-ratio: 3 / 2; margin-top: 90px; border-radius: 8px; background: #f3d3bb; box-shadow: 0 18px 40px rgba(90, 45, 22, .18); }
+.env-in, .env-kijk, .env, .env-klep, .env-zegel { -webkit-transform-style: preserve-3d; transform-style: preserve-3d; }
+.env-in { grid-area: 1 / 1; animation: env-in 1.4s cubic-bezier(.16, .9, .3, 1) both; }
+.env-kijk { animation: env-recht 1s 2.3s ease-in-out both; }
+.env { position: relative; width: var(--b); height: var(--h); }
+.env > *, .env-klep > * { position: absolute; }
+
+/* adreskant, zichtbaar tijdens het draaien */
+.env-adres {
+  inset: 0; border-radius: 10px; transform: translateZ(-5px) rotateY(180deg); -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  display: grid; place-items: center; font-family: var(--script); font-size: 2.6rem; color: var(--ink); background: linear-gradient(135deg, #fffaf5, #f6e2d3);
+}
+.env-adres i { position: absolute; top: 9%; right: 6%; width: 44px; height: 54px; display: grid; place-items: center; font: normal 1.5rem/1 var(--serif); color: var(--white); background: linear-gradient(145deg, #ffa45f, var(--second)); outline: 2px dotted var(--white); outline-offset: -4px; }
+.env-rand { inset: 0; border-radius: 10px; background: #e9c5aa; transform: translateZ(-1px); }
+.env-rand + .env-rand { transform: translateZ(-2.5px); }
+.env-rand + .env-rand + .env-rand { transform: translateZ(-4px); }
+.env-achter { inset: 0; border-radius: 10px; background: linear-gradient(#d9671f, var(--second) 60%); }
+
 .env-kaart {
-  position: absolute; z-index: 2; inset: 5% 5% 6%; padding-top: 5%; text-align: center; line-height: 1.2;
-  background: var(--white); border-radius: 6px; box-shadow: 0 2px 10px rgba(90, 45, 22, .12);
-  animation: env-kaart 1s 1.6s cubic-bezier(.3, .7, .2, 1) both;
+  inset: 6% 5% 5%; border-radius: 8px; display: grid; align-content: center; text-align: center; line-height: 1.2;
+  background: linear-gradient(160deg, #fff, #fff 60%, #fdf1e8); box-shadow: 0 0 0 1px rgba(249, 131, 44, .18), inset 0 0 0 7px #fff, inset 0 0 0 8px rgba(242, 44, 135, .35);
+  transform: translateZ(4px); animation: env-kaart 1.5s 2.1s both;
 }
-.env-namen { font-family: var(--script); font-size: clamp(2rem, 9.5vw, 2.5rem); line-height: 1; color: var(--second); }
+.env-namen { font-family: var(--script); font-size: clamp(2.2rem, 10.5vw, 2.8rem); line-height: 1; color: var(--second); }
 .env-namen .amp { display: block; font-size: .7em; line-height: .8; }
-/* voorkant: twee zijflappen en een onderflap */
-.env-voor { position: absolute; z-index: 3; inset: 0; border-radius: 0 0 8px 8px; overflow: hidden; }
-.env-voor::before { content: ""; position: absolute; inset: 0; background: #fbeee4; clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); }
-.env-voor::after { content: ""; position: absolute; inset: 0; background: var(--cream); clip-path: polygon(0 100%, 50% 46%, 100% 100%); }
-.env-klep {
-  position: absolute; z-index: 4; inset: 0 0 auto; height: 62%; transform-origin: top;
-  background: #fff6ee; clip-path: polygon(0 0, 100% 0, 50% 100%);
-  animation: env-klep .8s .9s ease-in-out both;
+
+/* voorkant: vouwen met licht van linksboven */
+.env-links, .env-rechts, .env-onder { inset: 0; border-radius: 10px; }
+.env-links { background: linear-gradient(100deg, #fdeee2, #f4d9c6 52%); clip-path: polygon(0 0, 52% 58%, 0 100%); transform: translateZ(7px); }
+.env-rechts { background: linear-gradient(260deg, #f6dfce, #ecc9b1 52%); clip-path: polygon(100% 0, 48% 58%, 100% 100%); transform: translateZ(7px); }
+.env-onder { background: linear-gradient(0deg, #fffaf6 15%, #f7e3d4 56%); clip-path: polygon(0 100%, 47% 49%, 50% 47%, 53% 49%, 100% 100%); transform: translateZ(8px); }
+
+/* klep: scharniert bovenaan */
+.env-klep { left: 0; right: 0; top: 0; height: 64%; transform-origin: top; transform: translateZ(9px) rotateX(2deg); animation: env-klep .95s 1.7s cubic-bezier(.45, 0, .3, 1) both; }
+.env-buiten, .env-binnen { inset: 0; clip-path: polygon(0 0, 100% 0, 53% 96%, 50% 100%, 47% 96%); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.env-buiten { background: linear-gradient(180deg, #fffdfb, #fdeee3 70%, #f3d4bf); transform: translateZ(.5px); }
+.env-binnen { background: linear-gradient(0deg, #ff9d52, var(--second)); transform: rotateX(180deg) scaleY(-1); }
+
+/* zegel: gestapelde schijfjes geven de was echte dikte */
+.env-zegel { left: 50%; top: 100%; width: 70px; height: 70px; margin: -46px 0 0 -35px; transform: translateZ(1px); }
+.env-zegel > * { position: absolute; inset: 0; border-radius: 48% 52% 50% 50% / 52% 48% 53% 47%; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.env-zegel b { background: #b5125c; }
+.env-zegel b:nth-child(1) { box-shadow: 0 6px 12px rgba(90, 45, 22, .45); }
+.env-zegel b:nth-child(2) { transform: translateZ(2px); }
+.env-zegel b:nth-child(3) { transform: translateZ(4px); }
+.env-zegel b:nth-child(4) { transform: translateZ(6px); }
+.env-zegel span {
+  display: grid; place-items: center; transform: translateZ(8px); font-family: var(--script); font-size: 1.5rem; line-height: 1; color: #fff;
+  text-shadow: 0 1px 1px rgba(110, 0, 50, .7);
+  background: radial-gradient(circle at 32% 26%, #ff9cc6, transparent 34%), radial-gradient(circle, #e01f78 0 56%, #ff5ca4 60%, var(--accent) 68%);
 }
-.env-zegel {
-  position: absolute; z-index: 5; left: 50%; top: 58%; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%;
-  display: grid; place-items: center; font-family: var(--script); font-size: 1.45rem; color: var(--white); background: var(--accent);
-  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .25), 0 3px 8px rgba(90, 45, 22, .3);
-  animation: env-zegel .35s .65s ease-in both;
+.env-schaduw { grid-area: 1 / 1; width: var(--b); height: 34px; border-radius: 50%; background: rgba(90, 45, 22, .38); filter: blur(16px); transform: translateY(calc(var(--h) * .5 + 58px)); animation: env-schaduw 1.4s both; }
+
+@keyframes env-in {
+  from { transform: translate3d(0, 40vh, -1400px) rotateX(-30deg) rotateY(-205deg); }
+  to { transform: none; }
 }
-@keyframes env-zegel { 40% { transform: scale(1.12); opacity: 1; } to { transform: scale(.6); opacity: 0; } }
+@keyframes env-recht { from { transform: rotateX(16deg) rotateY(-24deg) rotateZ(3deg); } to { transform: translateY(9vh) rotateX(8deg); } }
 @keyframes env-klep {
-  from { transform: perspective(900px) rotateX(0deg); }
-  50% { z-index: 4; background: #fff6ee; }
-  51% { z-index: 1; background: var(--second); }
-  to { transform: perspective(900px) rotateX(180deg); z-index: 1; background: var(--second); }
+  from { transform: translateZ(9px) rotateX(2deg); }
+  80% { transform: translateZ(0) rotateX(204deg); }
+  to { transform: translateZ(0) rotateX(194deg); }
 }
-@keyframes env-kaart { to { transform: translateY(-62%); } }
-@keyframes env-weg { to { opacity: 0; } }
+/* eerst omhoog uit de envelop, dan naar je toe */
+@keyframes env-kaart {
+  from { transform: translateZ(4px); animation-timing-function: cubic-bezier(.4, 0, .5, 1); }
+  42% { transform: translateY(-100%) translateZ(5px); animation-timing-function: cubic-bezier(.2, .8, .25, 1); }
+  85% { transform: translateY(-22%) translateZ(255px) rotateX(-9deg) rotateZ(-2deg); }
+  to { transform: translateY(-20%) translateZ(235px) rotateX(-8deg); }
+}
+@keyframes env-schaduw { from { opacity: 0; scale: .3; } }
+@keyframes env-weg { to { opacity: 0; transform: scale(1.12); } }
 .met-envelop .hero-names, .met-envelop .hero-photo { animation-play-state: paused !important; }
 /* wachten tot de pagina echt in beeld is */
 .met-envelop.wacht .envelop, .met-envelop.wacht .envelop * { animation-play-state: paused !important; }
-/* minder beweging: de envelop begint ook dicht, maar gaat open met overvloeien in plaats van schuiven */
+/* minder beweging: geen draai en geen sprong naar voren, wel een klep die rustig opengaat */
 @media (prefers-reduced-motion: reduce) {
-  .met-envelop .envelop { animation: env-weg .6s 3.4s both; }
-  .env-zegel { animation: env-weg .4s .9s both; }
-  .env-klep { animation: env-klep-stil 1s 1.1s both; }
-  .env-kaart { animation: env-kaart-stil 1s 1.8s both; }
+  .env-in, .env-schaduw { animation: none; }
+  .env-kijk { animation: none; transform: translateY(6vh) rotateX(14deg) rotateY(-18deg) rotateZ(2deg); }
+  .env-klep { animation-duration: 1.2s; animation-delay: 1s; }
+  .env-kaart { animation: env-kaart-rustig 1.2s 2s ease-in-out both; }
+  .met-envelop .envelop { animation: env-vervaag .6s 4.2s both; }
 }
-@keyframes env-klep-stil {
-  from { opacity: 1; transform: none; z-index: 4; background: #fff6ee; }
-  49% { opacity: 0; transform: none; z-index: 4; background: #fff6ee; }
-  50% { opacity: 0; transform: rotateX(180deg); z-index: 1; background: var(--second); }
-  to { opacity: 1; transform: rotateX(180deg); z-index: 1; background: var(--second); }
-}
-@keyframes env-kaart-stil {
-  from { opacity: 1; transform: none; }
-  49% { opacity: 0; transform: none; }
-  50% { opacity: 0; transform: translateY(-62%); }
-  to { opacity: 1; transform: translateY(-62%); }
-}
+@keyframes env-kaart-rustig { from { transform: translateZ(4px); } to { transform: translateY(-64%) translateZ(5px); } }
+@keyframes env-vervaag { to { opacity: 0; } }
 
 /* ===== Beweging (niet voor wie animaties uitzet) ===== */
 .blaadje { position: fixed; z-index: 60; top: -24px; width: 13px; height: 18px; border-radius: 80% 0 80% 0; pointer-events: none; }

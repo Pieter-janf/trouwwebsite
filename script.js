@@ -137,7 +137,8 @@ if (document.documentElement.classList.contains("met-envelop")) {
   const lettertype = Promise.race([document.fonts.ready, new Promise(ok => setTimeout(ok, 1500))]);
   Promise.all([zichtbaar, lettertype]).then(() => {
     document.documentElement.classList.remove("wacht");
-    setTimeout(klaar, 5500); // vangnet
+    setTimeout(klaar, 6500); // vangnet
+    setTimeout(() => envelop.isConnected && spuitBlaadjes(envelop), 2350); // samen met het kaartje
   });
 } else {
   envelop.remove();

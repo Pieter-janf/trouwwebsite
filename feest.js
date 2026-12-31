@@ -29,3 +29,22 @@ function strooiBlaadjes(plek = document.body) {
       .onfinish = () => b.remove();
   }
 }
+
+// ===== Blaadjes die mee uit de envelop springen =====
+function spuitBlaadjes(plek) {
+  if (!document.body.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 26; i++) {
+    const b = document.createElement("span");
+    b.className = "blaadje";
+    b.style.cssText = "left: 50%; top: 50%; background: " + ["#f9832c", "#f22c87", "#edc4a4"][i % 3];
+    const x = (Math.random() - 0.5) * Math.min(innerWidth, 900), y = -120 - Math.random() * innerHeight * 0.35;
+    const draai = Math.random() * 900 - 450, groot = 0.8 + Math.random() * 1.6;
+    plek.append(b);
+    b.animate([
+      { transform: "translate(0, 0) scale(.2)", opacity: 0, easing: "cubic-bezier(.1, .7, .3, 1)" },
+      { opacity: 1, offset: 0.08 },
+      { transform: `translate(${x * 0.8}px, ${y}px) rotate3d(1, 1, 1, ${draai}deg) scale(${groot})`, opacity: 1, offset: 0.4, easing: "ease-in" },
+      { transform: `translate(${x}px, ${innerHeight * 0.6}px) rotate3d(1, 1, 1, ${draai * 2}deg) scale(${groot})`, opacity: 1 },
+    ], { duration: 2200 + Math.random() * 600, fill: "both" });
+  }
+}
