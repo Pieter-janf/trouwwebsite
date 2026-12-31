@@ -91,6 +91,7 @@ form.addEventListener("submit", async e => {
           : "Bedankt om het te laten weten, " + escapeHtml(data.get("naam")) + ".<br>We zullen je missen!"}</p>
       </div>`;
     document.getElementById("rsvp").scrollIntoView(); // het formulier wordt korter
+    if (komt) strooiBlaadjes();
   } catch (err) {
     msg.className = "form-msg err";
     msg.textContent = "Er ging iets mis bij het versturen. Probeer het opnieuw of laat het ons persoonlijk weten.";
@@ -115,3 +116,48 @@ document.getElementById("copyIban").addEventListener("click", async e => {
   }
   setTimeout(() => (e.target.textContent = "Kopieer"), 2000);
 });
+
+// ===== Blaadjes na "Ja, ik ben erbij!" =====
+const rustig = matchMedia("(prefers-reduced-motion: reduce)");
+function strooiBlaadjes() {
+  if (rustig.matches || !document.body.animate) return;
+  const kleuren = ["#f9832c", "#f22c87", "#edc4a4"];
+  for (let i = 0; i < 40; i++) {
+    const b = document.createElement("span");
+    b.className = "blaadje";
+    b.style.left = Math.random() * 100 + "vw";
+    b.style.background = kleuren[i % 3];
+    document.body.append(b);
+    const drift = Math.random() * 120 - 60, draai = Math.random() * 720 - 360;
+    b.animate([
+      { transform: "translate(0, 0) rotate(0)", opacity: 1 },
+      { opacity: 1, offset: 0.8 },
+      { transform: `translate(${drift}px, 105vh) rotate(${draai}deg)`, opacity: 0 },
+    ], { duration: 2400 + Math.random() * 1800, delay: Math.random() * 900, easing: "ease-in", fill: "backwards" })
+      .finished.finally(() => b.remove());
+  }
+}
+
+// ===== Tijdens het scrollen: roze draad en vaste RSVP-knop =====
+const draad = document.querySelector(".timeline");
+const momenten = [...draad.querySelectorAll(".tl-item")];
+const heroKnop = document.querySelector(".hero .btn");
+const rsvpDeel = document.getElementById("rsvp");
+const vasteKnop = document.getElementById("rsvpVast");
+let bezig = false;
+function bijScroll() {
+  bezig = false;
+  const lijn = innerHeight * 0.65; // hier op het scherm loopt de draad mee
+  const vak = draad.getBoundingClientRect();
+  const deel = rustig.matches ? 1 : Math.min(1, Math.max(0, (lijn - vak.top - 38) / (vak.height - 38)));
+  draad.style.setProperty("--draad", deel);
+  momenten.forEach(m => m.classList.toggle("bereikt", rustig.matches || m.getBoundingClientRect().top + 38 <= lijn));
+  vasteKnop.classList.toggle("toon",
+    heroKnop.getBoundingClientRect().bottom < 64 && rsvpDeel.getBoundingClientRect().top > innerHeight * 0.8);
+}
+function planScroll() {
+  if (!bezig) { bezig = true; requestAnimationFrame(bijScroll); }
+}
+addEventListener("scroll", planScroll, { passive: true });
+addEventListener("resize", planScroll);
+bijScroll();
