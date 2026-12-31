@@ -239,6 +239,58 @@ dialog .iban-name { margin-bottom: 10px; }
 /* ===== Betaalvenster op gsm: onderaan het scherm ===== */
 @media (max-width: 640px) { dialog { width: 100%; margin-bottom: 0; border-radius: 22px 22px 0 0; } }
 
+/* ===== Envelop bij het openen ===== */
+.envelop { display: none; }
+.met-envelop, .met-envelop body { overflow: hidden; }
+.met-envelop .envelop {
+  display: grid; place-items: center; position: fixed; inset: 0; z-index: 100; cursor: pointer;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(242, 44, 135, .10), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(249, 131, 44, .18), transparent 45%),
+    var(--main);
+  animation: env-weg .6s 3s ease-in-out both;
+}
+.env { position: relative; width: min(330px, 84vw); aspect-ratio: 3 / 2; margin-top: 90px; border-radius: 8px; background: #f3d3bb; box-shadow: 0 18px 40px rgba(90, 45, 22, .18); }
+.env-kaart {
+  position: absolute; z-index: 2; inset: 5% 5% 6%; padding-top: 5%; text-align: center; line-height: 1.2;
+  background: var(--white); border-radius: 6px; box-shadow: 0 2px 10px rgba(90, 45, 22, .12);
+  animation: env-kaart 1s 1.6s cubic-bezier(.3, .7, .2, 1) both;
+}
+.env-namen { font-family: var(--script); font-size: clamp(2rem, 9.5vw, 2.5rem); line-height: 1; color: var(--second); }
+.env-namen .amp { display: block; font-size: .7em; line-height: .8; }
+/* voorkant: twee zijflappen en een onderflap */
+.env-voor { position: absolute; z-index: 3; inset: 0; border-radius: 0 0 8px 8px; overflow: hidden; }
+.env-voor::before { content: ""; position: absolute; inset: 0; background: #fbeee4; clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); }
+.env-voor::after { content: ""; position: absolute; inset: 0; background: var(--cream); clip-path: polygon(0 100%, 50% 46%, 100% 100%); }
+.env-klep {
+  position: absolute; z-index: 4; inset: 0 0 auto; height: 62%; transform-origin: top;
+  background: #fff6ee; clip-path: polygon(0 0, 100% 0, 50% 100%);
+  animation: env-klep .8s .9s ease-in-out both;
+}
+.env-zegel {
+  position: absolute; z-index: 5; left: 50%; top: 58%; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%;
+  display: grid; place-items: center; font-family: var(--script); font-size: 1.45rem; color: var(--white); background: var(--accent);
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .25), 0 3px 8px rgba(90, 45, 22, .3);
+  animation: env-zegel .35s .65s ease-in both;
+}
+@keyframes env-zegel { 40% { transform: scale(1.12); opacity: 1; } to { transform: scale(.6); opacity: 0; } }
+@keyframes env-klep {
+  from { transform: perspective(900px) rotateX(0deg); }
+  50% { z-index: 4; background: #fff6ee; }
+  51% { z-index: 1; background: var(--second); }
+  to { transform: perspective(900px) rotateX(180deg); z-index: 1; background: var(--second); }
+}
+@keyframes env-kaart { to { transform: translateY(-62%); } }
+@keyframes env-weg { to { opacity: 0; } }
+.met-envelop .hero-names, .met-envelop .hero-photo { animation-play-state: paused !important; }
+/* minder beweging: een open envelop die gewoon vervaagt */
+@media (prefers-reduced-motion: reduce) {
+  .met-envelop .envelop { animation: env-weg .6s 1.8s both; }
+  .env-kaart { animation: none; transform: translateY(-62%); }
+  .env-klep { animation: none; transform: rotateX(180deg); z-index: 1; background: var(--second); }
+  .env-zegel { display: none; }
+}
+
 /* ===== Beweging (niet voor wie animaties uitzet) ===== */
 .blaadje { position: fixed; z-index: 60; top: -24px; width: 13px; height: 18px; border-radius: 80% 0 80% 0; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {

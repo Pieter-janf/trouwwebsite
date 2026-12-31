@@ -10,8 +10,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💍</text></svg>">
+  <script>
+    // Envelop tonen bij het openen van de site, niet bij terugkeren van een andere pagina of een link naar een onderdeel
+    if (!location.hash && !document.referrer.startsWith(location.origin + "/")) document.documentElement.classList.add("met-envelop");
+  </script>
 </head>
 <body>
+
+  <!-- ===== ENVELOP ===== -->
+  <div class="envelop" id="envelop" aria-hidden="true">
+    <div class="env">
+      <div class="env-kaart"><p class="env-namen">Pieter-jan <span class="amp">&amp;</span> Dorien</p><p>12 juni 2027</p></div>
+      <div class="env-voor"></div>
+      <div class="env-klep"></div>
+      <div class="env-zegel">P&amp;D</div>
+    </div>
+  </div>
 
   <!-- ===== NAVIGATIE ===== -->
   <header class="nav" id="nav">
@@ -229,6 +243,7 @@
 
   <a class="btn rsvp-vast" id="rsvpVast" href="#rsvp">Laat weten of je komt</a>
 
+  <script src="feest.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

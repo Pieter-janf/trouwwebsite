@@ -117,26 +117,23 @@ document.getElementById("copyIban").addEventListener("click", async e => {
   setTimeout(() => (e.target.textContent = "Kopieer"), 2000);
 });
 
-// ===== Blaadjes na "Ja, ik ben erbij!" =====
-const rustig = matchMedia("(prefers-reduced-motion: reduce)");
-function strooiBlaadjes() {
-  if (rustig.matches || !document.body.animate) return;
-  const kleuren = ["#f9832c", "#f22c87", "#edc4a4"];
-  for (let i = 0; i < 40; i++) {
-    const b = document.createElement("span");
-    b.className = "blaadje";
-    b.style.left = Math.random() * 100 + "vw";
-    b.style.background = kleuren[i % 3];
-    document.body.append(b);
-    const drift = Math.random() * 120 - 60, draai = Math.random() * 720 - 360;
-    b.animate([
-      { transform: "translate(0, 0) rotate(0)", opacity: 1 },
-      { opacity: 1, offset: 0.8 },
-      { transform: `translate(${drift}px, 105vh) rotate(${draai}deg)`, opacity: 0 },
-    ], { duration: 2400 + Math.random() * 1800, delay: Math.random() * 900, easing: "ease-in", fill: "backwards" })
-      .finished.finally(() => b.remove());
-  }
+// ===== Envelop bij het openen (de beweging staat in style.css) =====
+const envelop = document.getElementById("envelop");
+if (document.documentElement.classList.contains("met-envelop")) {
+  const klaar = () => {
+    document.documentElement.classList.remove("met-envelop");
+    envelop.remove();
+    removeEventListener("keydown", klaar);
+  };
+  envelop.addEventListener("click", klaar); // tikken = overslaan
+  addEventListener("keydown", klaar);
+  envelop.addEventListener("animationend", e => { if (e.target === envelop) klaar(); });
+  setTimeout(klaar, 5000); // vangnet
+} else {
+  envelop.remove();
 }
+
+const rustig = matchMedia("(prefers-reduced-motion: reduce)");
 
 // ===== Tijdens het scrollen: roze draad en vaste RSVP-knop =====
 const draad = document.querySelector(".timeline");

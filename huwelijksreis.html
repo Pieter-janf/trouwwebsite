@@ -62,6 +62,7 @@
     </form>
   </dialog>
 
+  <script src="feest.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <script>
     const IBAN = "BE36 0637 7518 0181";
@@ -149,6 +150,7 @@
         const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(new FormData(form)).toString() });
         if (!r.ok) throw new Error(r.status);
         $("status").textContent = "Dankjewel! We hebben je berichtje ontvangen.";
+        strooiBlaadjes(dlg);
         if (SHEET_URL) {
           await fetch(SHEET_URL, { method: "POST", body: new URLSearchParams({ cadeau: f.cadeau.value, naam: f.naam.value }) }).catch(() => {});
           markeer();
