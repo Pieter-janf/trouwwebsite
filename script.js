@@ -121,14 +121,24 @@ document.getElementById("copyIban").addEventListener("click", async e => {
 const envelop = document.getElementById("envelop");
 if (document.documentElement.classList.contains("met-envelop")) {
   const klaar = () => {
-    document.documentElement.classList.remove("met-envelop");
+    document.documentElement.classList.remove("met-envelop", "wacht");
     envelop.remove();
     removeEventListener("keydown", klaar);
   };
   envelop.addEventListener("click", klaar); // tikken = overslaan
   addEventListener("keydown", klaar);
   envelop.addEventListener("animationend", e => { if (e.target === envelop) klaar(); });
-  setTimeout(klaar, 5000); // vangnet
+  // Pas starten als de pagina zichtbaar is en het lettertype geladen is (hoogstens 1,5 seconde wachten)
+  const zichtbaar = new Promise(ok => {
+    const kijk = () => { if (document.visibilityState === "visible") { document.removeEventListener("visibilitychange", kijk); ok(); } };
+    document.addEventListener("visibilitychange", kijk);
+    kijk();
+  });
+  const lettertype = Promise.race([document.fonts.ready, new Promise(ok => setTimeout(ok, 1500))]);
+  Promise.all([zichtbaar, lettertype]).then(() => {
+    document.documentElement.classList.remove("wacht");
+    setTimeout(klaar, 5500); // vangnet
+  });
 } else {
   envelop.remove();
 }

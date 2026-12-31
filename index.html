@@ -12,7 +12,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💍</text></svg>">
   <script>
     // Envelop tonen bij het openen van de site, niet bij terugkeren van een andere pagina of een link naar een onderdeel
-    if (!location.hash && !document.referrer.startsWith(location.origin + "/")) document.documentElement.classList.add("met-envelop");
+    if (!location.hash && !document.referrer.startsWith(location.origin + "/")) document.documentElement.classList.add("met-envelop", "wacht");
   </script>
 </head>
 <body>

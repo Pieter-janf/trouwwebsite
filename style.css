@@ -283,12 +283,26 @@ dialog .iban-name { margin-bottom: 10px; }
 @keyframes env-kaart { to { transform: translateY(-62%); } }
 @keyframes env-weg { to { opacity: 0; } }
 .met-envelop .hero-names, .met-envelop .hero-photo { animation-play-state: paused !important; }
-/* minder beweging: een open envelop die gewoon vervaagt */
+/* wachten tot de pagina echt in beeld is */
+.met-envelop.wacht .envelop, .met-envelop.wacht .envelop * { animation-play-state: paused !important; }
+/* minder beweging: de envelop begint ook dicht, maar gaat open met overvloeien in plaats van schuiven */
 @media (prefers-reduced-motion: reduce) {
-  .met-envelop .envelop { animation: env-weg .6s 1.8s both; }
-  .env-kaart { animation: none; transform: translateY(-62%); }
-  .env-klep { animation: none; transform: rotateX(180deg); z-index: 1; background: var(--second); }
-  .env-zegel { display: none; }
+  .met-envelop .envelop { animation: env-weg .6s 3.4s both; }
+  .env-zegel { animation: env-weg .4s .9s both; }
+  .env-klep { animation: env-klep-stil 1s 1.1s both; }
+  .env-kaart { animation: env-kaart-stil 1s 1.8s both; }
+}
+@keyframes env-klep-stil {
+  from { opacity: 1; transform: none; z-index: 4; background: #fff6ee; }
+  49% { opacity: 0; transform: none; z-index: 4; background: #fff6ee; }
+  50% { opacity: 0; transform: rotateX(180deg); z-index: 1; background: var(--second); }
+  to { opacity: 1; transform: rotateX(180deg); z-index: 1; background: var(--second); }
+}
+@keyframes env-kaart-stil {
+  from { opacity: 1; transform: none; }
+  49% { opacity: 0; transform: none; }
+  50% { opacity: 0; transform: translateY(-62%); }
+  to { opacity: 1; transform: translateY(-62%); }
 }
 
 /* ===== Beweging (niet voor wie animaties uitzet) ===== */
