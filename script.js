@@ -1,6 +1,6 @@
 // ===== Instellingen =====
-// Pas het uur aan naar het begin van de ceremonie (Belgische zomertijd = +02:00)
-const WEDDING_DATE = new Date("2027-06-12T14:00:00+02:00");
+// De klok telt af naar het gemeentehuis (10:30) (Belgische zomertijd = +02:00)
+const WEDDING_DATE = new Date("2027-06-12T10:30:00+02:00");
 
 // ===== Mobiel menu =====
 const toggle = document.getElementById("navToggle");
@@ -8,11 +8,13 @@ const links = document.getElementById("navLinks");
 toggle.addEventListener("click", () => {
   const open = links.classList.toggle("open");
   toggle.setAttribute("aria-expanded", open);
+  toggle.setAttribute("aria-label", open ? "Menu sluiten" : "Menu openen");
 });
 links.querySelectorAll("a").forEach(a =>
   a.addEventListener("click", () => {
     links.classList.remove("open");
     toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-label", "Menu openen");
   })
 );
 
@@ -27,7 +29,7 @@ function tick() {
   const diff = WEDDING_DATE - new Date();
   if (diff <= 0) {
     document.getElementById("countdown").innerHTML =
-      '<p class="hero-date">Vandaag is het zover! 💍</p>';
+      '<p>Vandaag is het zover! 💍</p>';
     clearInterval(timer);
     return;
   }
@@ -88,6 +90,8 @@ form.addEventListener("submit", async e => {
           ? "Bedankt, " + escapeHtml(data.get("naam")) + "!<br>We kijken ernaar uit om met jou te vieren."
           : "Bedankt om het te laten weten, " + escapeHtml(data.get("naam")) + ".<br>We zullen je missen!"}</p>
       </div>`;
+    document.getElementById("rsvp").scrollIntoView(); // het formulier wordt korter
+    if (komt) strooiBlaadjes();
   } catch (err) {
     msg.className = "form-msg err";
     msg.textContent = "Er ging iets mis bij het versturen. Probeer het opnieuw of laat het ons persoonlijk weten.";
@@ -113,15 +117,55 @@ document.getElementById("copyIban").addEventListener("click", async e => {
   setTimeout(() => (e.target.textContent = "Kopieer"), 2000);
 });
 
-// ===== Zachte animatie bij scrollen =====
-const revealEls = document.querySelectorAll(".section-title, .story, .timeline, .cards, .map, .faq, .rsvp, .gift, .section-intro");
-revealEls.forEach(el => el.classList.add("reveal"));
-const io = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add("visible");
-      io.unobserve(entry.target);
-    }
+// ===== Envelop bij het openen (de beweging staat in style.css) =====
+const envelop = document.getElementById("envelop");
+if (document.documentElement.classList.contains("met-envelop")) {
+  const klaar = () => {
+    document.documentElement.classList.remove("met-envelop", "wacht");
+    envelop.remove();
+    removeEventListener("keydown", klaar);
+  };
+  envelop.addEventListener("click", klaar); // tikken = overslaan
+  addEventListener("keydown", klaar);
+  envelop.addEventListener("animationend", e => { if (e.target === envelop) klaar(); });
+  // Pas starten als de pagina zichtbaar is en het lettertype geladen is (hoogstens 1,5 seconde wachten)
+  const zichtbaar = new Promise(ok => {
+    const kijk = () => { if (document.visibilityState === "visible") { document.removeEventListener("visibilitychange", kijk); ok(); } };
+    document.addEventListener("visibilitychange", kijk);
+    kijk();
   });
-}, { threshold: 0.15 });
-revealEls.forEach(el => io.observe(el));
+  const lettertype = Promise.race([document.fonts.ready, new Promise(ok => setTimeout(ok, 1500))]);
+  Promise.all([zichtbaar, lettertype]).then(() => {
+    document.documentElement.classList.remove("wacht");
+    setTimeout(klaar, 6500); // vangnet
+    setTimeout(() => envelop.isConnected && spuitBlaadjes(envelop), 2350); // samen met het kaartje
+  });
+} else {
+  envelop.remove();
+}
+
+const rustig = matchMedia("(prefers-reduced-motion: reduce)");
+
+// ===== Tijdens het scrollen: roze draad en vaste RSVP-knop =====
+const draad = document.querySelector(".timeline");
+const momenten = [...draad.querySelectorAll(".tl-item")];
+const heroKnop = document.querySelector(".hero .btn");
+const rsvpDeel = document.getElementById("rsvp");
+const vasteKnop = document.getElementById("rsvpVast");
+let bezig = false;
+function bijScroll() {
+  bezig = false;
+  const lijn = innerHeight * 0.65; // hier op het scherm loopt de draad mee
+  const vak = draad.getBoundingClientRect();
+  const deel = rustig.matches ? 1 : Math.min(1, Math.max(0, (lijn - vak.top - 38) / (vak.height - 38)));
+  draad.style.setProperty("--draad", deel);
+  momenten.forEach(m => m.classList.toggle("bereikt", rustig.matches || m.getBoundingClientRect().top + 38 <= lijn));
+  vasteKnop.classList.toggle("toon",
+    heroKnop.getBoundingClientRect().bottom < 64 && rsvpDeel.getBoundingClientRect().top > innerHeight * 0.8);
+}
+function planScroll() {
+  if (!bezig) { bezig = true; requestAnimationFrame(bijScroll); }
+}
+addEventListener("scroll", planScroll, { passive: true });
+addEventListener("resize", planScroll);
+bijScroll();
