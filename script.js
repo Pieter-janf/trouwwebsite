@@ -1,6 +1,6 @@
 // ===== Instellingen =====
-// Pas het uur aan naar het begin van de ceremonie (Belgische zomertijd = +02:00)
-const WEDDING_DATE = new Date("2027-06-12T14:00:00+02:00");
+// De klok telt af naar het gemeentehuis (10:30) (Belgische zomertijd = +02:00)
+const WEDDING_DATE = new Date("2027-06-12T10:30:00+02:00");
 
 // ===== Mobiel menu =====
 const toggle = document.getElementById("navToggle");
@@ -8,11 +8,13 @@ const links = document.getElementById("navLinks");
 toggle.addEventListener("click", () => {
   const open = links.classList.toggle("open");
   toggle.setAttribute("aria-expanded", open);
+  toggle.setAttribute("aria-label", open ? "Menu sluiten" : "Menu openen");
 });
 links.querySelectorAll("a").forEach(a =>
   a.addEventListener("click", () => {
     links.classList.remove("open");
     toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-label", "Menu openen");
   })
 );
 
@@ -27,7 +29,7 @@ function tick() {
   const diff = WEDDING_DATE - new Date();
   if (diff <= 0) {
     document.getElementById("countdown").innerHTML =
-      '<p class="hero-date">Vandaag is het zover! 💍</p>';
+      '<p>Vandaag is het zover! 💍</p>';
     clearInterval(timer);
     return;
   }
@@ -88,6 +90,7 @@ form.addEventListener("submit", async e => {
           ? "Bedankt, " + escapeHtml(data.get("naam")) + "!<br>We kijken ernaar uit om met jou te vieren."
           : "Bedankt om het te laten weten, " + escapeHtml(data.get("naam")) + ".<br>We zullen je missen!"}</p>
       </div>`;
+    document.getElementById("rsvp").scrollIntoView(); // het formulier wordt korter
   } catch (err) {
     msg.className = "form-msg err";
     msg.textContent = "Er ging iets mis bij het versturen. Probeer het opnieuw of laat het ons persoonlijk weten.";
@@ -112,16 +115,3 @@ document.getElementById("copyIban").addEventListener("click", async e => {
   }
   setTimeout(() => (e.target.textContent = "Kopieer"), 2000);
 });
-
-// ===== Zachte animatie bij scrollen =====
-const revealEls = document.querySelectorAll(".section-title, .story, .timeline, .cards, .map, .faq, .rsvp, .gift, .section-intro");
-revealEls.forEach(el => el.classList.add("reveal"));
-const io = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add("visible");
-      io.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.15 });
-revealEls.forEach(el => io.observe(el));
